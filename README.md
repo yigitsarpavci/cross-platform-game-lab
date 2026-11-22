@@ -1,15 +1,10 @@
 # Cross-Platform & WebAssembly Game Lab
 
-[![Security: CodeQL | Dependabot](https://img.shields.io/badge/Security-CodeQL%20%7C%20Dependabot%20%7C%20Secret%20scanning-success?logo=github)](https://github.com/yigitsarpavci/cross-platform-game-lab/security)
 [![CI](https://github.com/yigitsarpavci/cross-platform-game-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/yigitsarpavci/cross-platform-game-lab/actions/workflows/ci.yml)
-[![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=c%2B%2B&logoColor=white)](https://isocpp.org)
-[![Qt 6](https://img.shields.io/badge/Qt-6.7-41CD52?logo=qt&logoColor=white)](https://www.qt.io)
-[![WebAssembly](https://img.shields.io/badge/Target-WebAssembly%20(WASM)-654FF0?logo=webassembly&logoColor=white)](https://webassembly.org)
-[![React Native](https://img.shields.io/badge/Mobile-React%20Native%20%7C%20Expo-61DAFB?logo=react&logoColor=black)](https://reactnative.dev)
-[![TypeScript](https://img.shields.io/badge/Language-TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Security: CodeQL](https://img.shields.io/badge/security-CodeQL%20%7C%20Dependabot-success?logo=github)](https://github.com/yigitsarpavci/cross-platform-game-lab/security)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-A curated laboratory of cross-platform game engineering architectures exploring native compilation to **WebAssembly (WASM)** via **Emscripten** and cross-platform mobile development with **React Native & Expo**. Focuses on deterministic state machines, non-recursive traversal algorithms, memory-efficient history snapshots, and native hardware integration.
+Two games built for different targets: a C++17/Qt 6 2048 whose engine is compiled to WebAssembly with Emscripten ([play it in the browser](https://yigitsarpavci.github.io/cross-platform-game-lab/)), and a React Native / Expo Minesweeper with an iterative BFS flood fill (no recursion, so large boards cannot overflow the call stack) and haptic feedback. The 2048 engine has 372 Qt-free test checks and undo history; Minesweeper has 14 engine tests, and CI also bundles it with `expo export`.
 
 ---
 
