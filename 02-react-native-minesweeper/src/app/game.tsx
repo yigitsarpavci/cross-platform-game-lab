@@ -98,7 +98,11 @@ export default function GameScreen() {
     }
 
     if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    audioRefs.current.playDig();
+    if (currentGame.mode === 'flag') {
+      audioRefs.current.playFlag();
+    } else {
+      audioRefs.current.playDig();
+    }
     currentGame.handleCellPress(r, c);
   }, []);
 
