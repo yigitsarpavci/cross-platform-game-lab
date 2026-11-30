@@ -36,24 +36,31 @@ cd 02-react-native-minesweeper && npm ci && npm test       # Minesweeper engine 
 
 | Module | Core Stack | Execution Target | Architectural & Algorithmic Highlights |
 |---|---|---|---|
-| **[01. 2048 WebAssembly Game](./01-2048-webassembly-game)** · [Live Demo](https://yigitsarpavci.github.io/cross-platform-game-lab/) | `C++17`, `Qt 6`, `Emscripten`, `CMake` | Browser (WASM Canvas) & Native Desktop | Canonical directional grid normalization, infinite undo history stack (`std::stack`), browser key-event filtering. |
-| **[02. React Native Minesweeper](./02-react-native-minesweeper)** | `React Native`, `Expo`, `TypeScript` | iOS, Android & Mobile Web | Non-recursive iterative BFS flood-fill, pure reducer state architecture (`useReducer`), safe first-click, synthesized 16-bit PCM audio, Expo haptics. |
+| **[01. 2048 WebAssembly Game](./01-2048-webassembly-game)** · [Live Demo](https://yigitsarpavci.github.io/cross-platform-game-lab/) | `C++17`, `Qt 6`, `Emscripten`, `CMake` | Browser (WASM Canvas) & Native Desktop | Canonical directional coordinate transform, snapshot undo history (`std::deque<GameSnapshot>`), input queuing & WASM canvas focus handling. |
+| **[02. React Native Minesweeper](./02-react-native-minesweeper)** | `React Native`, `Expo`, `TypeScript` | iOS, Android & Mobile Web | Non-recursive iterative BFS flood-fill, pure reducer state architecture (`useReducer`), safe first-click, synthesized `.wav` audio, Expo haptics. |
 
 ---
 
 ## Architectural Deep Dive
 
 ### 1. 2048 WebAssembly Engine (`01-2048-webassembly-game`)
-- **WebAssembly Compilation Pipeline:** Engineered in C++17 using the Qt 6 framework and cross-compiled to WebAssembly bytecode via Emscripten and CMake, enabling near-native computational throughput directly inside modern web browsers.
-- **Directional Grid Normalization:** Implements canonical matrix rotation algorithms so that tile shifting and merging logic only needs to be defined for a single direction (Left). Rotations ($90^\circ, 180^\circ, 270^\circ$) normalize arbitrary directional swipes into a unified execution path before rotating back, eliminating redundant code.
-- **Infinite Undo History Stack:** Employs an in-memory stack (`std::stack<GameState>`) capturing deep-copy board snapshots and score differentials on every valid move, enabling instant, unbounded rollbacks with $O(1)$ push/pop complexity.
-- **CI/CD Deployment:** Automated GitHub Actions workflow compiling the C++ sources with Emscripten and deploying static artifacts to GitHub Pages.
+- **WebAssembly Compilation Pipeline:** Built in C++17 with Qt 6 Widgets and cross-compiled to WebAssembly via Emscripten and CMake (`qt-cmake`), sharing the same `GameEngine` and `MainWindow` code between native desktop and browser builds.
+- **Canonical Directional Normalization:** `GameEngine::move(Direction)` transforms grid coordinates to a single canonical axis (`Direction::Up`) via row flips and transposes (`Down`, `Left`, `Right`) so shifting, merging, and animation metadata run through one code path.
+- **Deep Undo History:** Uses `std::deque<GameSnapshot>` (`m_history`, capped at 100,001 snapshots) storing grid snapshots, score, and next tile ID on every valid move, with amortized $O(1)$ deque push/pop and $O(N \times M)$ grid copy per snapshot.
+- **CI/CD Deployment:** Automated GitHub Actions workflow (`.github/workflows/deploy-2048.yml`) compiles the Qt 6 / C++17 sources with Emscripten and deploys static artifacts to GitHub Pages.
 
 ### 2. React Native Minesweeper (`02-react-native-minesweeper`)
-- **Non-Recursive Iterative BFS Flood-Fill:** Standard recursive flood-fill algorithms risk call-stack overflows on large or empty minefield cascades on mobile runtimes. This implementation utilizes a queue-driven iterative Breadth-First Search (BFS) with an index-tracking visited set, guaranteeing deterministic $O(V)$ time and $O(V)$ memory safety.
-- **Pure Reducer State Architecture:** Manages game state through an immutable state reducer pattern (`useReducer`), decoupling user touch interactions (flagging, revealing, chording) from board evaluation and timer side-effects.
-- **Guaranteed Safe First-Click:** Generates mine layouts dynamically on the user's initial touch, guaranteeing that the first revealed cell and its immediate neighbors are always empty ($0$ adjacent mines).
-- **Native Hardware Haptics & Audio:** Custom-synthesized 16-bit PCM audio feedback coupled with multi-tier Expo haptic pulses distinguishing cell reveals, flags, chord operations, and game-over states.
+- **Non-Recursive Iterative BFS Flood-Fill:** Uses an iterative Breadth-First Search with a head-index queue (`queueIndex++`, avoiding `Array.shift()`) that marks cells revealed on enqueue, avoiding JavaScript call-stack overflows on large open boards in $O(V)$ time and $O(V)$ memory.
+- **Pure Reducer State Architecture:** Manages game state through an immutable reducer (`useReducer` in `useMinesweeperGame.ts`), decoupling touch interactions (digging, flagging, chording) from board evaluation and timer side effects.
+- **Guaranteed Safe First-Click:** Places mines dynamically on the first dig, protecting the clicked cell and its up to 8 neighbors so the opening cell always has `0` adjacent mines.
+- **Audio & Haptics:** Plays five `.wav` sound effects (`expo-audio` on native, Web Audio API on web) paired with Expo haptic feedback for reveals, flags, chording, and win/loss states.
+
+---
+
+## Scope & Limitations
+
+- The 2048 native build requires Qt 6 (`Qt6::Widgets`); building the WebAssembly target locally requires both host and `wasm_singlethread` Qt 6 kits plus the matching Emscripten SDK (`3.1.37` in CI).
+- Minesweeper renders board cells via mapped React Native views without virtualization or pinch-to-zoom, so very large custom boards are constrained by mobile layout size rather than engine BFS performance.
 
 ---
 
@@ -67,10 +74,10 @@ cd 01-2048-webassembly-game
 mkdir build && cd build
 cmake ..
 cmake --build .
-./game2048
+./2048
 
-# WebAssembly Build (requires Emscripten SDK)
-emcmake cmake -B build-wasm
+# WebAssembly Build (requires Emscripten SDK + Qt 6 WASM and host kits; see .github/workflows/deploy-2048.yml)
+$QT_WASM_PATH/bin/qt-cmake -B build-wasm -DQT_HOST_PATH=$QT_HOST_PATH -DCMAKE_BUILD_TYPE=Release
 cmake --build build-wasm
 python3 -m http.server 8080 --directory build-wasm
 ```
@@ -92,7 +99,7 @@ npx expo start
 
 | Module | Command | What is covered |
 | :--- | :--- | :--- |
-| 01 2048 engine | `make test` (in `01-2048-webassembly-game`, needs only a C++17 compiler) | Slides and merges in all four directions (each tile merges at most once per move), no-op moves, spawn rules, unbounded undo history, win/game-over detection, non-square grids, animation metadata (372 checks) |
+| 01 2048 engine | `make test` (in `01-2048-webassembly-game`, needs only a C++17 compiler) | Slides and merges in all four directions (each tile merges at most once per move), no-op moves, spawn rules, deep undo history, win/game-over detection, non-square grids, animation metadata (372 checks) |
 | 02 Minesweeper engine | `npm run test:coverage` (in `02-react-native-minesweeper`; 100% of engine lines, gate at 90%) | Safe first dig, mine placement, precomputed counts, iterative BFS flood-fill (300x300 board without stack overflow), flags, chording, win/loss states (14 tests) |
 
 Both run in GitHub Actions on every push. The 2048 WebAssembly demo is built and deployed to GitHub Pages by `.github/workflows/deploy-2048.yml`.

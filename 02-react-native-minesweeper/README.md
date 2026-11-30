@@ -3,45 +3,34 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![React Native](https://img.shields.io/badge/Mobile-React%20Native%20%7C%20Expo-61DAFB?logo=react&logoColor=black)](#code-structure-overview)
 [![TypeScript](https://img.shields.io/badge/Language-TypeScript-3178C6?logo=typescript&logoColor=white)](#code-structure-overview)
-[![Platform](https://img.shields.io/badge/Platform-iOS%20%7C%20Android%20%7C%20Web-green.svg)](#setup-and-run-instructions)
 
-A modern, high-performance implementation of the classic **Minesweeper** game built with **React Native**, **Expo**, and **TypeScript**. Engineered with a pure reducer state architecture, non-recursive iterative BFS flood-fill, custom-synthesized 16-bit PCM audio, and 60fps Reanimated physics.
+A cross-platform implementation of **Minesweeper** built with **React Native**, **Expo**, and **TypeScript**. It separates pure TypeScript board logic (iterative BFS flood-fill, safe first dig, chording) from React Native UI state (`useReducer`), and includes light/dark themes, haptic feedback, and `.wav` sound effects.
 
 ---
 
-## Features and Requirements Checklist
+## Features & Mechanics
 
-This project was built to strictly adhere to all Core Requirements, Bonus Features, and Submission criteria while providing a clean and responsive mobile UI.
+### Core Gameplay
+- **Two Screens:** Home Screen (`/`) with three difficulty presets (Beginner `9×9` / 10 mines, Intermediate `12×12` / 20 mines, Expert `16×16` / 40 mines) and Game Screen (`/game`). Settings are presented as an in-app overlay on the Home Screen.
+- **Dig & Flag Modes:** Supports toggling between `Dig` and `Flag` modes via a bottom toggle, plus long-press on hidden/flagged cells (and right-click on web) to toggle flags directly.
+- **Flag Safety:** Flagged squares cannot be dug until unflagged; total flags are capped at the board's mine count.
+- **Safe First Click:** Mines are placed after the first dig, protecting the clicked cell and its up to 8 neighbors so the opening move always reveals a `0`-adjacent cell.
+- **Iterative Flood-Fill:** Uses an iterative Breadth-First Search (BFS) queue to reveal connected empty regions without hitting JavaScript call-stack limits.
+- **Chording:** Tapping (or long-pressing) an already revealed numbered cell auto-digs its hidden neighbors when the adjacent flag count matches the cell's number.
+- **Win & Loss Conditions:** Revealing all safe cells wins (and auto-flags remaining mines); revealing a mine ends the game and reveals all hidden mines.
 
-### Core Requirements
-- [x] **Two Screens**: Strictly architected with Home Screen (`/`) and Game Screen (`/game`). Settings are integrated as an in-app modal overlay to maintain the two-screen requirement.
-- [x] **Game Screen and Modes**: Displays the board, supporting both `Dig` and `Flag` modes via an animated bottom toggle.
-- [x] **Tap Execution**: Tapping a square applies the selected mode.
-- [x] **Flag Safety**: Flagged squares are entirely immune to digging until unflagged.
-- [x] **Classic Logic**: Mines are randomly distributed *after* the first click, guaranteeing the player always starts on a safe, 0-adjacent blank cell.
-- [x] **Adjacent Mine Indicators**: Revealed cells display numbers (1-8) colored distinctly.
-- [x] **Zero-Adjacent Flood Fill**: Implemented an optimized iterative BFS (Breadth-First Search) algorithm to automatically reveal massive blank sections without triggering JavaScript Call Stack limitations.
-- [x] **Win Condition**: The player wins exactly when all safe squares are revealed (flagging is completely optional).
-- [x] **Loss Condition**: Revealing a mine results in an instant loss and reveals all remaining hidden mines.
-
-### Bonus Features Implemented
-- [x] **Light and Dark Theme**: Fully implemented with dynamic `expo-linear-gradient` backgrounds, Glassmorphism (`expo-blur`), and tailored UI colors.
-- [x] **Sound Effects**: Custom synthesized 16-bit PCM audio (Wooden Marimba for dig, Deep Sub-bass for explosions, Magical Chords for wins).
-- [x] **Settings Interface**: Integrated a sleek overlay on the Home Screen to toggle Dark Mode and Sound Effects without leaving the root screen.
-- [x] **Clean Animations**: 60fps/120fps hardware-accelerated animations using `react-native-reanimated` (Spring physics, FadeIns, dynamic scaling, tactile 3D buttons).
-
-### Additional Mechanics
-- **Chording**: Long-pressing an already revealed number will auto-dig all adjacent hidden cells *if* the player has placed the correct number of flags around it.
+### Additional UI & Sensory Features
+- **Light & Dark Themes:** `expo-linear-gradient` backgrounds, `expo-blur` overlays, and persisted theme/sound preferences via `AsyncStorage` (`@minesweeper_prefs`).
+- **Sound Effects:** Five `.wav` sound effects (`dig.wav`, `flag.wav`, `chord.wav`, `bomb.wav`, `win.wav`) played through `expo-audio` on native platforms and the Web Audio API on web.
+- **Animations & Haptics:** Reanimated cell/overlay transitions, win confetti (100 particles) and loss spark (80 particles) emitters, and `expo-haptics` feedback on native devices.
 
 ---
 
 ## Setup and Run Instructions
 
-This project uses modern Expo and npm.
-
 ### Prerequisites
-- Node.js (>= 18.x)
-- npm or yarn
+- Node.js (>= 18.x; CI runs on Node 20)
+- npm
 
 ### Installation
 1. Clone the repository and navigate into the project directory:
@@ -49,7 +38,7 @@ This project uses modern Expo and npm.
    git clone https://github.com/yigitsarpavci/cross-platform-game-lab.git
    cd cross-platform-game-lab/02-react-native-minesweeper
    ```
-2. Install the dependencies:
+2. Install dependencies:
    ```bash
    npm install
    ```
@@ -60,72 +49,73 @@ This project uses modern Expo and npm.
    npx expo start -c
    ```
 2. Open the app:
-   - **iOS**: Press `i` to open in the iOS Simulator.
-   - **Android**: Press `a` to open in the Android Emulator.
-   - **Web**: Press `w` to run in your local web browser.
+   - **iOS:** Press `i` to open in the iOS Simulator.
+   - **Android:** Press `a` to open in the Android Emulator.
+   - **Web:** Press `w` to run in your local web browser.
+
+---
+
+## Testing
+
+The pure TypeScript engine is tested with Vitest (14 tests; coverage thresholds set at 90% lines/statements/functions and 80% branches in `vitest.config.mts`):
+
+```bash
+npm run typecheck
+npm test
+npm run test:coverage
+```
 
 ---
 
 ## Code Structure Overview
 
-The project strictly follows the **Separation of Concerns** principle, heavily decoupling React view logic from pure TypeScript game engine logic.
+The project separates pure TypeScript game logic from React Native UI components:
 
-- **`src/features/minesweeper/logic/minesweeper.ts`**: The pure TypeScript game engine. Completely decoupled from React components. Handles immutable matrix creation, mine planting, iterative BFS flood-filling, and victory state calculations.
-- **`src/features/minesweeper/hooks/useMinesweeperGame.ts`**: The state management layer utilizing `useReducer` to safely bridge the pure logic to React components, preventing stale closures on rapid taps.
-- **`src/hooks/useSoundEffects.ts`**: A robust, cross-platform audio hook managing playback of synthesized `.wav` assets via `expo-audio` and Web Audio APIs.
-- **`src/theme/PreferencesContext.tsx`**: Context API for global state management (Theme and Sound preferences), allowing seamless light/dark mode transitions across the entire app hierarchy.
-- **`src/app/`**: Modern file-based routing architecture using Expo Router (`index.tsx` for Home, `game.tsx` for Game).
-- **`src/components/`**: Highly-optimized UI components (e.g., the Neumorphic/Glassmorphic `Cell`, `GameHeader`, and `Board`).
-
----
-
-## Assumptions and Limitations
-
-**Assumptions:**
-- **Platform Agnosticism**: The app targets iOS, Android, and Web smoothly. It assumes the user has a relatively modern browser or device to render the 60fps Reanimated physics.
-- **Hardware Integration**: It assumes the device supports basic haptic feedback (`expo-haptics`) to complement the audio.
-
-**Limitations:**
-- **Extreme Board Sizes**: While the iterative BFS logic is O(N) and memory optimized, rendering massive boards (e.g., 50x50) could encounter React Native Flex layout limitations since the grid relies on mapped components rather than a `FlatList` virtualizer.
-- **Zooming**: There is no pinch-to-zoom camera implemented. On very small mobile screens, the "Expert" mode (16x16) requires precise tapping.
+- **`src/features/minesweeper/logic/minesweeper.ts`**: Pure TypeScript game engine decoupled from React. Handles board initialization, mine placement, iterative BFS flood-fill, flagging, chording, and win/loss evaluation.
+- **`src/features/minesweeper/logic/__tests__/minesweeper.test.ts`**: Vitest unit test suite (14 tests, including a `300×300` flood-fill stress test).
+- **`src/features/minesweeper/hooks/useMinesweeperGame.ts`**: State management hook using `useReducer` to bridge pure engine functions to React components.
+- **`src/hooks/useSoundEffects.ts`**: Cross-platform audio hook using `expo-audio` on native and the Web Audio API on web.
+- **`src/theme/PreferencesContext.tsx`**: Context provider persisting theme (`light`/`dark`/`system`) and sound preferences in `AsyncStorage`.
+- **`src/app/`**: Expo Router screens (`_layout.tsx`, `index.tsx` for Home, `game.tsx` for Game).
+- **`src/components/`**: UI components (`Cell`, `Board`, `GameHeader`, `ModeToggle`, `StatusBanner`, `FloatingOrb`, `ParticleEmitter`).
 
 ---
 
-## Implementation Approach and Challenges Solved
+## Design Decisions & Challenges Solved
 
 ### 1. Pure Reducer-Driven Logic
-**Approach**: I chose to abstract the raw game logic (matrix creation, mine planting, cell revealing) completely out of React state loops. The game runs inside a pure `useReducer` processing strictly defined actions (`DIG`, `FLAG`, `CHORD`).
-**Why**: This makes the core logic 100% unit-testable without needing React DOM mounts, and creates highly predictable state transitions.
+All board transitions live in pure functions (`createInitialState`, `digCell`, `toggleFlag`, `chordCell`) invoked from a `useReducer` hook handling explicit actions (`START_GAME`, `RESET_GAME`, `PRESS_CELL`, `TOGGLE_FLAG`, `CHORD_CELL`, `TOGGLE_MODE`, `SET_MODE`). This makes the engine unit-testable in Node without mounting React Native components and avoids stale closures during rapid tapping.
 
-### 2. Recursion Stack Overflows (Flood-Fill)
-**Challenge**: Initially, digging a blank cell on a large board could exceed JavaScript's maximum call stack via recursive calls, crashing the app.
-**Solution**: I rewrote the flood-fill algorithm in `minesweeper.ts` to use an iterative Breadth-First Search (BFS) queue. To prevent infinite loops or exponential memory usage, cells are marked as "revealed" *immediately* before being pushed to the queue.
+### 2. Iterative BFS Flood-Fill
+Recursive flood-fill can overflow the JavaScript call stack on large empty boards. `minesweeper.ts` uses an iterative BFS with a head index (`queueIndex++`, avoiding $O(n)$ `Array.shift()`) and marks each cell `'revealed'` before pushing it to the queue so no cell is enqueued twice.
 
-### 3. React Stale Closures on Rapid Tapping
-**Challenge**: Rapidly tapping adjacent cells would sometimes process an old state matrix, causing the game to miscalculate flags or "un-reveal" cells.
-**Solution**: Leveraged `useReducer` combined with action dispatching. Every action computes the absolute next state from the engine directly, bypassing stale `useState` dependency arrays during intense interaction bursts.
+### 3. Unconditional Settings Overlay
+Using React Native's `<Modal>` abruptly unmounted the settings view and cut off `react-native-reanimated` exit animations. The Home Screen keeps an unconditional `Animated.View` overlay driven by `useSharedValue` opacity/scale/translateY with `pointerEvents={showSettings ? 'auto' : 'none'}` so open and close animations finish cleanly.
 
-### 4. Flawless 60fps Modal Transitions
-**Challenge**: The React Native `<Modal>` component abruptly unmounts, severely interrupting `react-native-reanimated` exit animations when closing the settings screen.
-**Solution**: Abandoned conditional unmounting entirely. Replaced it with an unconditional `Animated.View` overlay driven purely by a `useSharedValue(opacity)` and `pointerEvents="none"`. This guarantees flawless, uninterrupted hardware-accelerated animations upon exiting.
+### 4. Drift-Free Elapsed Timer & Accessibility
+Instead of incrementing a counter inside `setInterval`, `GameHeader.tsx` computes elapsed seconds from `Date.now() - startTimeRef.current` (polled every 250 ms, capped at 999 s) so OS backgrounding does not cause timer drift. `Cell.tsx` sets `accessibilityRole`, `accessibilityLabel`, and `accessibilityState` describing each cell's hidden, flagged, or revealed adjacent-mine status.
 
-### 5. High-Precision Background Timer and Accessibility
-**Enhancement**: Realized `setInterval` drifts and pauses when the React Native app goes into the background.
-**Solution**: Refactored the Timer to use absolute `Date.now()` differences, ensuring millisecond-perfect timing regardless of OS backgrounding. Additionally, deeply integrated Android/iOS Screen Reader support (A11y) dynamically labeling every cell's state and adjacent mines, making the complex grid fully playable for visually impaired users.
+### 5. Cross-Platform Audio & Particle Effects
+`useSoundEffects.ts` plays five `.wav` assets (`dig`, `flag`, `chord`, `bomb`, `win` — synthesized 44.1 kHz 16-bit PCM) via the Web Audio API on web (avoiding browser media-key interference) and `expo-audio` on native. Win and loss states trigger `ParticleEmitter` with 100 confetti particles on win and 80 spark particles on loss animated with Reanimated.
 
-### 6. Immersive Sensory Feedback
-**Enhancement**: Basic UI feedback felt lacking.
-**Solution**: Engineered a multi-channel `expo-audio` engine driven by 5 distinct, Python-synthesized 44.1kHz `.wav` procedural assets (Marimba Dig, Cinematic Bomb Sub-bass, Chime Win). Paired this with a custom-built 60fps Reanimated Particle Emitter that calculates the exact screen dimensions to randomly scatter 100+ confetti or spark particles entirely on the native UI thread without JS bridge overhead.
+---
+
+## Known Limitations
+
+- **Large Board Layout:** While the BFS engine handles a `300×300` grid in tests ($O(V)$ time and memory), the UI renders all cells as mapped flex views without list virtualization, so very large boards (e.g., `50×50`) are constrained by screen space and React Native layout overhead.
+- **No Pinch-to-Zoom:** Expert mode (`16×16`) has small tap targets on compact phone screens.
+- **Android Navigation Bar Overlap:** On some Android devices, the bottom `Restart` / `Home` buttons can sit close to or overlap system navigation controls.
+- **Hardcoded Cell Colors:** `Cell.tsx` defines color palettes inline based on `isDark` rather than reading from `PreferencesContext` theme tokens.
+- **Audio Edge Cases:** Rapid taps can occasionally cause sound playback overlap or missed triggers on native audio players, and tapping a cell in `Flag` mode currently triggers the dig sound effect.
 
 ---
 
 ## Future Improvements
 
-- **Alternative Win Condition**: Allow the game to finish successfully when all mines are correctly flagged, in addition to the standard win condition of revealing all safe cells.
-- **Android OS Button Overlap**: Fix the layout issue on Android where the "New Game" button overlaps with or appears under the system navigation buttons.
-- **Theme Refactoring**: Refactor the hardcoded color definitions in the `Cell` component to utilize the global theme/PreferencesContext.
-- **Audio Playback Stability**: Address occasional sound errors where audio either fails to play or triggers twice.
-- **General UI Fixes**: Resolve remaining minor UI layout and rendering issues.
+- Optional win condition when all mines are flagged accurately.
+- Safe-area bottom padding adjustments for Android gesture/navigation bars.
+- Move `Cell.tsx` colors into shared theme tokens in `src/theme/colors.ts`.
+- Improve audio playback consistency across rapid interactions.
 
 ---
 
