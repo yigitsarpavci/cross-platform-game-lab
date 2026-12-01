@@ -22,7 +22,7 @@ A cross-platform implementation of the **2048** puzzle game built with **C++17**
   - **Hard Mode (`3`):** 5-second countdown timer that executes a random valid move if the player does not act in time.
 - **Deep Undo History (`U`):** Reverts to prior board states using a `std::deque<GameSnapshot>` history (capped at 100,001 snapshots) while preserving the session best score.
 - **Grid Mechanics:** Deterministic $O(N \times M)$ shifting and merging supporting both square and non-square grids.
-- **Qt 6 GUI & Animations:** Programmatically constructed Qt Widgets layout (`420×420` grid, `QPropertyAnimation` slide/pop/shake effects), styled for browser viewports with `src/style.css`.
+- **Qt 6 GUI & Animations:** Programmatically constructed Qt Widgets layout (`4×4` grid, `QPropertyAnimation` slide/pop/shake effects), styled for browser viewports with `src/style.css`.
 - **Automated Web Deployment:** GitHub Actions workflow (`.github/workflows/deploy-2048.yml`) cross-compiles the project with Qt 6.6.1 WASM + Emscripten 3.1.37 and deploys to GitHub Pages.
 
 ---
@@ -32,6 +32,14 @@ A cross-platform implementation of the **2048** puzzle game built with **C++17**
 - **Decoupled Engine (`src/gameengine.h`, `src/gameengine.cpp`):** `GameEngine` has zero Qt dependencies. It represents the board as `std::vector<std::vector<Tile>>`, stores undo snapshots in `std::deque<GameSnapshot>`, and emits `TileMove` records for UI slide/merge animations.
 - **Canonical Directional Normalization:** Inside `GameEngine::move(Direction)`, a coordinate-transform lambda maps `Down` (row flip), `Left` (transpose), and `Right` (transpose + column reversal) onto the canonical `Direction::Up` axis so all four directions share one compaction and merge pass.
 - **Input Handling & Browser Focus (`src/mainwindow.cpp`, `.github/workflows/deploy-2048.yml`):** `MainWindow` handles `WASD`/arrow keys, `U` (undo), `R` (restart), and `1`/`2`/`3` (mode switching) in `keyPressEvent()`, queues up to one pending move during slide animations, and reclaims focus on mouse clicks; the GitHub Pages deployment also injects a canvas focus-forwarding script for browser keyboard reliability.
+
+---
+
+## Known Limitations
+
+- The Qt window draws a `4×4` board (the layout in `MainWindow`), even though `GameEngine` itself supports arbitrary $N \times M$ dimensions.
+- Best score is kept in memory for the current session and resets on page reload or restart of the executable.
+- Local WebAssembly builds require both host and `wasm_singlethread` Qt 6 kits matching the Emscripten SDK version (`3.1.37` for Qt `6.6.1`).
 
 ---
 
