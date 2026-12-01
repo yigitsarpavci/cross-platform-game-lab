@@ -57,13 +57,6 @@ cd 02-react-native-minesweeper && npm ci && npm test       # Minesweeper engine 
 
 ---
 
-## Scope & Limitations
-
-- The 2048 native build requires Qt 6 (`Qt6::Widgets`); building the WebAssembly target locally requires both host and `wasm_singlethread` Qt 6 kits plus the matching Emscripten SDK (`3.1.37` in CI).
-- Minesweeper renders board cells via mapped React Native views without virtualization or pinch-to-zoom, so very large custom boards are constrained by mobile layout size rather than engine BFS performance.
-
----
-
 ## Build & Run Instructions
 
 ### 1. 2048 WebAssembly Engine

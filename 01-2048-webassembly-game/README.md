@@ -35,14 +35,6 @@ A cross-platform implementation of the **2048** puzzle game built with **C++17**
 
 ---
 
-## Known Limitations
-
-- The Qt desktop window uses a fixed `420×420` board (`4×4` UI layout in `MainWindow`), even though `GameEngine` itself supports arbitrary $N \times M$ dimensions.
-- Best score is kept in memory for the current session and resets on page reload or restart of the executable.
-- Local WebAssembly builds require both host and `wasm_singlethread` Qt 6 kits matching the Emscripten SDK version (`3.1.37` for Qt `6.6.1`).
-
----
-
 ## Project Structure
 
 ```text
@@ -115,4 +107,4 @@ Part of the **[Cross-Platform & WebAssembly Game Lab](../README.md)** suite:
 
 ---
 
-*Developed by Yiğit Sarp Avcı and Doğukan Süngü*
+*Developed by Yiğit Sarp Avcı*

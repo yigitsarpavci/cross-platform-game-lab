@@ -100,25 +100,6 @@ Instead of incrementing a counter inside `setInterval`, `GameHeader.tsx` compute
 
 ---
 
-## Known Limitations
-
-- **Large Board Layout:** While the BFS engine handles a `300×300` grid in tests ($O(V)$ time and memory), the UI renders all cells as mapped flex views without list virtualization, so very large boards (e.g., `50×50`) are constrained by screen space and React Native layout overhead.
-- **No Pinch-to-Zoom:** Expert mode (`16×16`) has small tap targets on compact phone screens.
-- **Android Navigation Bar Overlap:** On some Android devices, the bottom `Restart` / `Home` buttons can sit close to or overlap system navigation controls.
-- **Hardcoded Cell Colors:** `Cell.tsx` defines color palettes inline based on `isDark` rather than reading from `PreferencesContext` theme tokens.
-- **Audio Edge Cases:** Rapid taps can occasionally cause sound playback overlap or missed triggers on native audio players, and tapping a cell in `Flag` mode currently triggers the dig sound effect.
-
----
-
-## Future Improvements
-
-- Optional win condition when all mines are flagged accurately.
-- Safe-area bottom padding adjustments for Android gesture/navigation bars.
-- Move `Cell.tsx` colors into shared theme tokens in `src/theme/colors.ts`.
-- Improve audio playback consistency across rapid interactions.
-
----
-
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
