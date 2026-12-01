@@ -1,11 +1,11 @@
 {
   "expo": {
     "name": "Minesweeper",
-    "slug": "smash-mate-minesweeper",
+    "slug": "react-native-minesweeper",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "smashmateminesweeper",
+    "scheme": "minesweeper",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon"

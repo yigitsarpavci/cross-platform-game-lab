@@ -172,7 +172,7 @@ export default function HomeScreen() {
           <Bomb size={34} color={isDarkMode ? '#FB7185' : '#E11D48'} strokeWidth={2} />
         </Animated.View>
         <Text style={[styles.title, { color: isDarkMode ? '#F8FAFC' : '#0F172A' }]}>
-          {'SMASH\nMINESWEEPER'}
+          {'MINESWEEPER'}
         </Text>
         <Text style={[styles.subtitle, { color: isDarkMode ? '#475569' : '#94A3B8' }]}>
           Tap carefully. Clear the board.

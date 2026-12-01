@@ -1,5 +1,5 @@
 /**
- * Studio-grade color palette for Smash Minesweeper.
+ * Studio-grade color palette for Minesweeper.
  * Designed with cinematic depth, neon accents, and rich contrast.
  */
 
