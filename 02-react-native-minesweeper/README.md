@@ -29,7 +29,7 @@ A cross-platform implementation of **Minesweeper** built with **React Native**, 
 ## Setup and Run Instructions
 
 ### Prerequisites
-- Node.js (>= 18.x; CI runs on Node 20)
+- Node.js (>= 22.13; CI runs on Node 22)
 - npm
 
 ### Installation
