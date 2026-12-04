@@ -4,7 +4,7 @@
 [![Security: CodeQL](https://img.shields.io/badge/security-CodeQL%20%7C%20Dependabot-success?logo=github)](https://github.com/yigitsarpavci/cross-platform-game-lab/security)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Two games built for different targets: a C++17/Qt 6 2048 whose engine is compiled to WebAssembly with Emscripten ([play it in the browser](https://yigitsarpavci.github.io/cross-platform-game-lab/)), and a React Native / Expo Minesweeper with an iterative BFS flood fill (no recursion, so large boards cannot overflow the call stack) and haptic feedback. The 2048 engine has 372 Qt-free test checks and undo history; Minesweeper has 14 engine tests, and CI also bundles it with `expo export`.
+Two games built for different targets: a C++17/Qt 6 2048 whose engine is compiled to WebAssembly with Emscripten ([play it in the browser](https://yigitsarpavci.github.io/cross-platform-game-lab/)), and a React Native / Expo Minesweeper with an iterative BFS flood-fill (no recursion, so large boards cannot overflow the call stack) and haptic feedback. The 2048 engine has 372 Qt-free test checks and undo history; Minesweeper has 14 engine tests, and CI also bundles it with `expo export`.
 
 ---
 
@@ -43,7 +43,7 @@ cd 02-react-native-minesweeper && npm ci && npm test       # Minesweeper engine 
 
 ## Architectural Deep Dive
 
-### 1. 2048 WebAssembly Engine (`01-2048-webassembly-game`)
+### 1. 2048 WebAssembly Game (`01-2048-webassembly-game`)
 - **WebAssembly Compilation Pipeline:** Built in C++17 with Qt 6 Widgets and cross-compiled to WebAssembly via Emscripten and CMake (`qt-cmake`), sharing the same `GameEngine` and `MainWindow` code between native desktop and browser builds.
 - **Canonical Directional Normalization:** `GameEngine::move(Direction)` transforms grid coordinates to a single canonical axis (`Direction::Up`) via row flips and transposes (`Down`, `Left`, `Right`) so shifting, merging, and animation metadata run through one code path.
 - **Deep Undo History:** Uses `std::deque<GameSnapshot>` (`m_history`, capped at 100,001 snapshots) storing grid snapshots, score, and next tile ID on every valid move, with amortized $O(1)$ deque push/pop and $O(N \times M)$ grid copy per snapshot.
@@ -66,7 +66,7 @@ cd 02-react-native-minesweeper && npm ci && npm test       # Minesweeper engine 
 
 ## Build & Run Instructions
 
-### 1. 2048 WebAssembly Engine
+### 1. 2048 WebAssembly Game
 ```bash
 cd 01-2048-webassembly-game
 
@@ -75,6 +75,7 @@ mkdir build && cd build
 cmake ..
 cmake --build .
 ./2048
+cd ..
 
 # WebAssembly Build (requires Emscripten SDK + Qt 6 WASM and host kits; see .github/workflows/deploy-2048.yml)
 $QT_WASM_PATH/bin/qt-cmake -B build-wasm -DQT_HOST_PATH=$QT_HOST_PATH -DCMAKE_BUILD_TYPE=Release

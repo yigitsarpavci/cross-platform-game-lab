@@ -17,7 +17,7 @@ A cross-platform implementation of the **2048** puzzle game built with **C++17**
 ## Features
 
 - **Three Game Modes:**
-  - **Normal (`1`):** Standard 2048 goal with configurable target tile $K$ (default `2048`).
+  - **Normal (`1`):** Standard goal: reach the 2048 tile.
   - **Unlimited (`2`):** Endless play past the target tile.
   - **Hard Mode (`3`):** 5-second countdown timer that executes a random valid move if the player does not act in time.
 - **Deep Undo History (`U`):** Reverts to prior board states using a `std::deque<GameSnapshot>` history (capped at 100,001 snapshots) while preserving the session best score.
@@ -77,6 +77,7 @@ mkdir build && cd build
 cmake ..
 cmake --build .
 ./2048
+cd ..
 
 # WebAssembly Build (requires Emscripten SDK + Qt 6 WASM and host kits; see ../.github/workflows/deploy-2048.yml)
 $QT_WASM_PATH/bin/qt-cmake -B build-wasm -DQT_HOST_PATH=$QT_HOST_PATH -DCMAKE_BUILD_TYPE=Release
