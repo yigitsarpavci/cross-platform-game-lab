@@ -55,5 +55,10 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.8"
+    }
+  }
 }
