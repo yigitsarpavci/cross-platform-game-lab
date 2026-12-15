@@ -10,7 +10,7 @@ Two games built for different targets: a C++17/Qt 6 2048 whose engine is compile
 
 ## Quick Start
 
-Play the 2048 build in the browser: **https://yigitsarpavci.github.io/cross-platform-game-lab/**
+**[Play the 2048 build in the browser](https://yigitsarpavci.github.io/cross-platform-game-lab/)**
 
 ```bash
 make -C 01-2048-webassembly-game test                      # C++17 engine tests (no Qt needed)
